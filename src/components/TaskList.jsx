@@ -2,6 +2,8 @@ import TaskCard from "./TaskCard";
 
 function TaskList({ tasks, onComplete, onDelete, onStart, onUpdate }) {
 
+
+  console.log(tasks);
   if (tasks.length === 0) {
     return (
       <div
@@ -45,7 +47,7 @@ function TaskList({ tasks, onComplete, onDelete, onStart, onUpdate }) {
 
         {tasks.map((task) => (
           <TaskCard
-            key={task.id}
+            key={task._id}
             {...task}
             onComplete={onComplete}
             onDelete={onDelete}

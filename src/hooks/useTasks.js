@@ -1,98 +1,133 @@
-import { useState, useEffect } from "react";
-
+import { useEffect, useState } from "react";
+import API from "../api/axios";
 
 
 function useTasks() {
 
-   
-  const [tasks, setTasks] = useState(() => {
+  const [tasks, setTasks] = useState([]);
 
-    const savedTasks = localStorage.getItem("tasks");
-
-    return savedTasks ? JSON.parse(savedTasks) : [];
-
-  });
-
-
+  // GET all tasks
   useEffect(() => {
 
-    localStorage.setItem(
-      "tasks",
-      JSON.stringify(tasks)
-    );
+    async function fetchTasks() {
+      try {
 
-  }, [tasks]);
+        const response = await API.get("/tasks");
 
-      
-      function handleComplete(id){
-        const updatedTasks = tasks.map((tasks) =>{
-          if (tasks.id === id) {
-            return{ 
-              ...tasks,
-              status: "Completed",
-            };
-          }
-          return tasks;
-        });
-        setTasks(updatedTasks);
-      };
+        setTasks(response.data);
 
-      function updateTask(id, updatedData) {
+      } catch (error) {
 
-  const updatedTasks = tasks.map((task) => {
+        console.log(error.message);
 
-    if (task.id === id) {
-      return {
-        ...task,
-        ...updatedData,
-      };
-    }
-
-    return task;
-  });
-
-  setTasks(updatedTasks);
-};
-      function handleStart(id) {
-  const updatedTasks = tasks.map((task) => {
-    if (task.id === id) {
-      return {
-        ...task,
-        status: "In Progress",
-      };
-    }
-
-    return task;
-  });
-
-  setTasks(updatedTasks);
-};
-function deleteTask(id) {
-
-  const confirmDelete = window.confirm("Are you sure you want to delete this task?");
-  if (!confirmDelete) {
-    return; // Exit the function if the user cancels the deletion
-  };
-  const updatedTasks = tasks.filter((task) => {
-    return task.id !== id;
-  });
-
-  setTasks(updatedTasks);
-};
-      function addTask(newTask){
-        setTasks((prevTasks) => [...prevTasks, newTask]);
       }
+    }
 
-      return{
-        tasks,
-        handleStart,
-        handleComplete,
-        addTask,
-        updateTask,
-        deleteTask,
-      };
+    fetchTasks();
 
-      
+  }, []);
+
+
+  // ADD TASK
+  async function addTask(newTask) {
+
+    try {
+
+      const response = await API.post("/tasks", newTask);
+
+      setTasks((prevTasks) => [
+        ...prevTasks,
+        response.data
+      ]);
+
+    } catch (error) {
+
+      console.log(error.message);
+
+    }
+
+  }
+
+
+  // UPDATE TASK
+  async function updateTask(_id, updatedData) {
+
+    try {
+
+      const response = await API.put(
+        `/tasks/${_id}`,
+        updatedData
+      );
+
+      setTasks((prevTasks) =>
+        prevTasks.map((task) =>
+          task._id === _id
+            ? response.data
+            : task
+        )
+      );
+
+    } catch (error) {
+
+      console.log(error.message);
+
+    }
+
+  }
+
+
+  // DELETE TASK
+  async function deleteTask(_id) {
+
+    try {
+
+      await API.delete(`/tasks/${_id}`);
+
+      setTasks((prevTasks) =>
+        prevTasks.filter(
+          (task) => task._id !== _id
+        )
+      );
+
+    } catch (error) {
+
+      console.log(error.message);
+
+    }
+
+  }
+
+
+  // START TASK
+  function handleStart(_id) {
+
+    updateTask(_id, {
+      status: "In Progress"
+    });
+
+  }
+
+
+  // COMPLETE TASK
+  function handleComplete(_id) {
+
+    updateTask(_id, {
+      status: "Completed"
+    });
+
+  }
+
+
+  return {
+    tasks,
+    addTask,
+    updateTask,
+    deleteTask,
+    handleStart,
+    handleComplete
+  };
+
 }
+
 
 export default useTasks;

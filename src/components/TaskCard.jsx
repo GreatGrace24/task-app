@@ -7,7 +7,7 @@ function TaskCard({
   priority,
   dueDate,
   status,
-  id,
+  _id,
   onComplete,
   onDelete,
   onStart,
@@ -107,7 +107,7 @@ const isOverdue =
               mr-2
             "
             onClick={() => {
-              onUpdate(id, {
+              onUpdate(_id, {
                 title: editedTitle,
                 category: editedCategory,
                  priority: editedPriority,
@@ -129,7 +129,7 @@ const isOverdue =
               rounded-full
             "
           onClick={() => {
-  onUpdate(id, {
+  onUpdate(_id, {
     title: editedTitle,
     category: editedCategory,
     priority: editedPriority,
@@ -151,7 +151,9 @@ const isOverdue =
           <h3 className="text-xl font-bold text-gray-800">
             {title}
           </h3>
-
+<p className="text-sm text-gray-500 mt-2">
+  Category: {category}
+</p>
           <div className="flex items-center gap-2 mt-3">
   <span className="text-sm text-gray-500">
     Priority:
@@ -218,7 +220,7 @@ const isOverdue =
                   py-2
                   rounded-full
                 "
-                onClick={() => onStart(id)}
+                onClick={() => onStart(_id)}
               >
                 Start Task
               </button>
@@ -234,7 +236,7 @@ const isOverdue =
                   py-2
                   rounded-full
                 "
-                onClick={() => onComplete(id)}
+                onClick={() => onComplete(_id)}
               >
                 Complete
               </button>
@@ -279,7 +281,7 @@ const isOverdue =
                 py-2
                 rounded-full
               "
-              onClick={() => onDelete(id)}
+              onClick={() => onDelete(_id)}
             >
               Delete
             </button>
